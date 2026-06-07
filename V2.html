@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ROCKET CLICKER!</title>
+    <style>
+        body {
+            background-color: #0c0f1d;
+            color: #00ffcc;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin-top: 40px;
+            user-select: none;
+        }
+
+        h1 {
+            font-size: 45px;
+            margin-bottom: 5px;
+            color: #ff3366;
+            text-shadow: 2px 2px #000;
+        }
+
+        .tagline {
+            font-style: italic;
+            color: #8892b0;
+            margin-bottom: 30px;
+        }
+
+        #rocket-btn {
+            font-size: 90px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.05s;
+        }
+
+        #rocket-btn:active {
+            transform: scale(1.15) rotate(-5deg);
+        }
+
+        .counter {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #ffffff;
+        }
+
+        .shop-box {
+            border: 2px dashed #00ffcc;
+            display: inline-block;
+            padding: 20px;
+            margin-top: 40px;
+            background: #161b33;
+        }
+
+        .shop-btn {
+            background-color: #ff3366;
+            color: white;
+            border: 2px solid #ffffff;
+            padding: 10px 15px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .shop-btn:disabled {
+            background-color: #333c4d;
+            color: #777;
+            border-color: #555;
+            cursor: not-allowed;
+        }
+
+        .smoke-puff {
+            position: absolute;
+            font-size: 24px;
+            pointer-events: none;
+            animation: floatUp 0.8s linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -120px) scale(1.5);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ROCKET CLICKER!</h1>
+    <div class="tagline">(going to space, the hard way)</div>
+
+    <div class="counter">
+        Scrap Collected: <span id="display-score">0</span>
+    </div>
+
+    <button id="rocket-btn">🚀</button>
+
+    <br>
+
+    <div class="shop-box">
+        <h3>[ UPGRADE SHOP ]</h3>
+        <button class="shop-btn" id="buy-booster" onclick="buyBooster()">
+            Buy Rusty Booster (Cost: <span id="display-cost">15</span>)
+        </button>
+        <p style="color: #8892b0; font-size: 13px;">Gives +1 scrap every second</p>
+    </div>
+
+    <script>
+        let score = 0;
+        let upgradeCost = 15;
+        let autoBoosters = 0;
+
+        let scoreText = document.getElementById("display-score");
+        let costText = document.getElementById("display-cost");
+        let shopButton = document.getElementById("buy-booster");
+        let rocketButton = document.getElementById("rocket-btn");
+
+        rocketButton.addEventListener("click", function(event) {
+            score = score + 1;
+            updateGame();
+            makeSmoke(event.clientX, event.clientY);
+        });
+
+        function makeSmoke(x, y) {
+            let smoke = document.createElement("div");
+            smoke.className = "smoke-puff";
+            smoke.innerText = "💨";
+            
+            smoke.style.left = x + "px";
+            smoke.style.top = y + "px";
+            
+            document.body.appendChild(smoke);
+
+            setTimeout(() => {
+                smoke.remove();
+            }, 800);
+        }
+
+        function buyBooster() {
+            if (score >= upgradeCost) {
+                score = score - upgradeCost;
+                autoBoosters = autoBoosters + 1;
+                upgradeCost = Math.round(upgradeCost * 1.4);
+                updateGame();
+            }
+        }
+
+        function updateGame() {
+            scoreText.innerText = score;
+            costText.innerText = upgradeCost;
+
+            if (score >= upgradeCost) {
+                shopButton.disabled = false;
+            } else {
+                shopButton.disabled = true;
+            }
+        }
+
+        setInterval(function() {
+            if (autoBoosters > 0) {
+                score = score + autoBoosters;
+                updateGame();
+            }
+        }, 1000);
+
+        updateGame();
+    </script>
+
+</body>
+</html>
